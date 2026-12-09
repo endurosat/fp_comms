@@ -28,7 +28,7 @@ adapter in, and use the `pcan` interface. The agent sets the bitrate
 `socketcan`:
 
 ```python
-agent = CspCanCommAgent("pcan://PCAN_USBBUS1", local_node=0x2A, bitrate=1_000_000)
+agent = CspCanCommAgent("pcan://PCAN_USBBUS1", local_node=0x01, bitrate=1_000_000)
 ```
 
 ### Linux: SocketCAN
@@ -48,7 +48,7 @@ which span more CAN frames than the kernel's default queue of 10 holds.
 Then use the `socketcan` interface:
 
 ```python
-agent = CspCanCommAgent("socketcan://can0", local_node=0x2A)
+agent = CspCanCommAgent("socketcan://can0", local_node=0x01)
 ```
 
 ## Quick start
@@ -60,10 +60,10 @@ next to the wheel: `ping.fidl` and the client and server generated from it.
 from fp_comms import CspCanAddress, CspCanCommAgent
 from fp_ping import EchoRequest, fp_pingClient  # generated from ping.fidl
 
-agent = CspCanCommAgent("socketcan://can0", local_node=0x2A)  # this PC's CSP node
+agent = CspCanCommAgent("socketcan://can0", local_node=0x01)  # this PC's CSP node
 agent.start()
 try:
-    client = fp_pingClient(comm_agent=agent, default_destination=CspCanAddress(node=0x2B))
+    client = fp_pingClient(comm_agent=agent, default_destination=CspCanAddress(node=0x02))
     reply = client.send_req_echo(EchoRequest(seq=1, text="hello"), timeout_ms=2000)
     print(reply.echoed_seq, reply.echoed_text)
 finally:
@@ -73,6 +73,11 @@ finally:
 - FP travels as connectionless CSP packets to port 12 by default, with a
   CRC-32C trailer (`use_crc=True`, overridable per call).
 - `CspCanAddress(node, port=12)` addresses a CSP node; ports are 0-63.
+- The examples use CSP nodes 0x01 (this PC) and 0x02 (the echo server),
+  the two addresses reserved for ground support equipment on the system CAN
+  bus. Take a real node's address from that node's documentation, and never
+  give the PC the address of a module on the bus: it would answer in that
+  module's place.
 - The board can call the PC as well: register a handler with
   `agent.register_handler(iface_id, handler)` and answer with
   `agent.send_response(...)`.
